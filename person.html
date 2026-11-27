@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Человек — Наша семья</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main class="person-page">
+  <a class="person-page__back" href="index.html">← Все люди</a>
+
+  <div class="person-page__head">
+    <div class="person-page__photo" id="person-photo"></div>
+    <div>
+      <h1 class="person-page__name" id="person-name">…</h1>
+      <p class="person-page__role" id="person-role"></p>
+      <p class="person-page__about" id="person-about"></p>
+    </div>
+  </div>
+
+  <section class="stories" id="person-stories"></section>
+</main>
+
+<footer class="footer">
+  <p>Собрано руками. Все фотографии остаются в семье.</p>
+</footer>
+
+<script src="data.js?v=1"></script>
+<script>
+(function () {
+  const people = (window.FAMILY && window.FAMILY.people) || [];
+  const id = new URLSearchParams(location.search).get('id');
+  const person = people.find((item) => item.id === id);
+
+  if (!person) {
+    document.getElementById('person-name').textContent = 'Не найдено';
+    document.getElementById('person-about').textContent = 'Похоже, ссылка устарела. Вернись к списку людей.';
+    return;
+  }
+
+  document.title = `${person.name} — Наша семья`;
+  document.getElementById('person-name').textContent = person.name;
+  document.getElementById('person-role').textContent = person.role || '';
+  document.getElementById('person-about').textContent = person.about || '';
+
+  const photoBox = document.getElementById('person-photo');
+  if (person.photo) {
+    const img = document.createElement('img');
+    img.src = person.photo;
+    img.alt = person.name;
+    img.onerror = () => {
+      photoBox.innerHTML = `<span class="person__initial" style="display:block">${person.name.slice(0, 1)}</span>`;
+    };
+    photoBox.append(img);
+  } else {
+    const span = document.createElement('span');
+    span.className = 'person__initial';
+    span.style.display = 'block';
+    span.textContent = person.name.slice(0, 1);
+    photoBox.append(span);
+  }
+
+  const storiesBox = document.getElementById('person-stories');
+  (person.stories || []).forEach((story) => {
+    const block = document.createElement('div');
+    block.className = 'story';
+    const text = document.createElement('p');
+    text.className = 'story__text';
+    text.textContent = '«' + story.text + '»';
+    block.append(text);
+    if (story.author) {
+      const author = document.createElement('p');
+      author.className = 'story__author';
+      author.textContent = '— ' + story.author;
+      block.append(author);
+    }
+    storiesBox.append(block);
+  });
+})();
+</script>
+</body>
+</html>

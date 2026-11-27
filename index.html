@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Наша семья</title>
+<meta name="description" content="Семейный архив: люди, фото, истории.">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="hero">
+  <div class="hero__inner">
+    <p class="hero__kicker">Семейный архив</p>
+    <h1 class="hero__title">Наша семья</h1>
+    <p class="hero__lead">Восемь человек, тридцать пять лет фотографий и ни одного спокойного застолья. Листай.</p>
+    <nav class="hero__nav">
+      <a href="#people">Люди</a>
+      <a href="#timeline">Хронология</a>
+      <a href="#quotes">Кто это сказал</a>
+      <a href="#archive">Все фото</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="people" class="section">
+    <h2 class="section__title">Люди</h2>
+    <p class="section__lead">Нажми на карточку — откроется страница с фото и историями.</p>
+    <div class="people" id="people-grid"></div>
+  </section>
+
+  <section id="timeline" class="section">
+    <h2 class="section__title">Хронология</h2>
+    <p class="section__lead">Перетащи ползунок — фотографии будут меняться по годам.</p>
+    <div class="timeline">
+      <div class="timeline__stage">
+        <img class="timeline__photo" id="timeline-photo" alt="">
+        <div class="timeline__empty" id="timeline-empty">Пока нет фото. Добавь их в папку photos/ и впиши в data.js</div>
+      </div>
+      <div class="timeline__controls">
+        <input type="range" class="timeline__range" id="timeline-range" min="2000" max="2026" value="2026" step="1" aria-label="Год">
+        <output class="timeline__year" id="timeline-year">2026</output>
+      </div>
+      <p class="timeline__caption" id="timeline-caption"></p>
+    </div>
+  </section>
+
+  <section id="quotes" class="section">
+    <h2 class="section__title">Кто это сказал</h2>
+    <p class="section__lead">Угадай, кому принадлежит фраза.</p>
+    <div class="quiz" id="quiz">
+      <p class="quiz__quote" id="quiz-quote">Вопрос загружается…</p>
+      <div class="quiz__options" id="quiz-options"></div>
+      <p class="quiz__result" id="quiz-result" aria-live="polite"></p>
+      <button type="button" class="quiz__next" id="quiz-next" hidden>Дальше</button>
+    </div>
+  </section>
+
+  <section id="archive" class="section">
+    <h2 class="section__title">Все фотографии</h2>
+    <p class="section__lead">Клик по фото — открыть в полном размере.</p>
+    <div class="archive" id="archive-grid"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>Собрано руками. Все фотографии остаются в семье.</p>
+  <p>Если кто-то на фото выглядит недовольным — значит, его снимали до того, как он поел.</p>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <button class="modal__close" id="modal-close" aria-label="Закрыть">×</button>
+  <figure class="modal__figure">
+    <img class="modal__img" id="modal-img" alt="">
+    <figcaption class="modal__caption" id="modal-caption"></figcaption>
+  </figure>
+</div>
+
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
