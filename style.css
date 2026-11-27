@@ -312,6 +312,11 @@ img { max-width: 100%; display: block; }
   line-height: 1;
 }
 
+.show__btn--on {
+  background: var(--gold);
+  color: #14181f;
+}
+
 .show__btn:disabled { border-color: var(--line-soft); color: var(--dim); cursor: default; }
 
 .show__progress {

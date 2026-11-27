@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Наша семья</title>
 <meta name="description" content="Семейный архив: люди, фото, истории.">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="hero">
@@ -57,6 +57,7 @@
         <button type="button" class="show__btn show__btn--nav" id="show-prev" aria-label="Предыдущее фото">←</button>
         <button type="button" class="show__btn show__btn--primary" id="show-toggle">Смотреть</button>
         <button type="button" class="show__btn show__btn--nav" id="show-next" aria-label="Следующее фото">→</button>
+        <button type="button" class="show__btn" id="show-shuffle" aria-pressed="false">Вперемешку</button>
         <input type="range" class="show__progress" id="show-progress" min="0" max="0" value="0" step="1" aria-label="Номер фотографии">
         <span class="show__counter" id="show-counter">0 / 0</span>
         <label class="show__speed">
@@ -90,7 +91,7 @@
   </figure>
 </div>
 
-<script src="data.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

@@ -121,10 +121,32 @@ const show = {
   index: 0,
   timer: null,
   playing: false,
+  shuffle: false,
+  order: [],
 };
 
+function shuffled(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 function showList() {
-  return [...FAMILY.photos].sort((a, b) => Number(a.year || 0) - Number(b.year || 0));
+  const byYear = [...FAMILY.photos].sort((a, b) => Number(a.year || 0) - Number(b.year || 0));
+  if (!show.shuffle) return byYear;
+  if (show.order.length !== byYear.length) {
+    show.order = shuffled(byYear);
+  }
+  return show.order;
+}
+
+function buildOrder() {
+  const byYear = [...FAMILY.photos].sort((a, b) => Number(a.year || 0) - Number(b.year || 0));
+  show.order = show.shuffle ? shuffled(byYear) : byYear;
+  show.index = 0;
 }
 
 function paintSlide() {
@@ -219,6 +241,16 @@ function initSlideshow() {
   document.getElementById('show-next').addEventListener('click', () => {
     showStop();
     showStep(1);
+  });
+
+  const shuffleBtn = document.getElementById('show-shuffle');
+  shuffleBtn.addEventListener('click', () => {
+    showStop();
+    show.shuffle = !show.shuffle;
+    shuffleBtn.setAttribute('aria-pressed', String(show.shuffle));
+    shuffleBtn.classList.toggle('show__btn--on', show.shuffle);
+    buildOrder();
+    paintSlide();
   });
 
   speed.addEventListener('change', () => {
