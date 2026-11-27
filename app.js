@@ -29,7 +29,7 @@ function renderPeople() {
     }
     photoBox.append(el('span', 'person__initial', person.name.slice(0, 1)));
 
-    card.append(photoBox, el('p', 'person__name', person.name), el('p', 'person__role', person.role || ''));
+    card.append(photoBox, el('p', 'person__name', person.name));
     grid.append(card);
   });
 }
@@ -116,57 +116,125 @@ function closeModal() {
   document.body.classList.remove('no-scroll');
 }
 
-/* ---------- Викторина ---------- */
-let quizQueue = [];
-let quizCurrent = null;
+/* ---------- Слайд-шоу ---------- */
+const show = {
+  index: 0,
+  timer: null,
+  playing: false,
+};
 
-function shuffled(list) {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
+function showList() {
+  return [...FAMILY.photos].sort((a, b) => Number(a.year || 0) - Number(b.year || 0));
 }
 
-function nextQuestion() {
-  const quoteNode = document.getElementById('quiz-quote');
-  const optionsNode = document.getElementById('quiz-options');
-  const resultNode = document.getElementById('quiz-result');
-  const nextButton = document.getElementById('quiz-next');
+function paintSlide() {
+  const list = showList();
+  const img = document.getElementById('show-img');
+  const caption = document.getElementById('show-caption');
+  const counter = document.getElementById('show-counter');
+  const progress = document.getElementById('show-progress');
 
-  if (!FAMILY.quotes.length) {
-    quoteNode.textContent = 'Викторина появится, когда ты добавишь цитаты в data.js';
-    optionsNode.innerHTML = '';
+  if (!list.length) {
+    counter.textContent = '0 / 0';
     return;
   }
 
-  if (!quizQueue.length) quizQueue = shuffled(FAMILY.quotes);
+  if (show.index >= list.length) show.index = list.length - 1;
+  if (show.index < 0) show.index = 0;
 
-  quizCurrent = quizQueue.pop();
-  const correct = FAMILY.people.find((p) => p.id === quizCurrent.personId);
-  const wrong = shuffled(FAMILY.people.filter((p) => p.id !== quizCurrent.personId)).slice(0, 3);
-  const options = shuffled([correct, ...wrong].filter(Boolean));
+  const item = list[show.index];
+  img.src = item.src;
+  img.alt = item.caption || '';
+  caption.textContent = item.caption
+    ? `${item.year} — ${item.caption}`
+    : String(item.year || '');
+  counter.textContent = `${show.index + 1} / ${list.length}`;
+  progress.max = String(list.length - 1);
+  progress.value = String(show.index);
+}
 
-  quoteNode.textContent = `«${quizCurrent.text}»`;
-  resultNode.textContent = '';
-  nextButton.hidden = true;
-  optionsNode.innerHTML = '';
+function showStep(delta) {
+  const list = showList();
+  if (!list.length) return;
+  show.index = (show.index + delta + list.length) % list.length;
+  paintSlide();
+}
 
-  options.forEach((person) => {
-    const button = el('button', 'quiz__option', person.name);
-    button.type = 'button';
-    button.addEventListener('click', () => {
-      const isRight = person.id === quizCurrent.personId;
-      button.classList.add(isRight ? 'quiz__option--right' : 'quiz__option--wrong');
-      resultNode.textContent = isRight
-        ? 'Точно!'
-        : `Это ${correct ? correct.name : '—'}`;
-      optionsNode.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-      nextButton.hidden = false;
-      nextButton.focus();
-    });
-    optionsNode.append(button);
+function showStart() {
+  const list = showList();
+  if (!list.length) return;
+  show.playing = true;
+  document.getElementById('show-toggle').textContent = 'Пауза';
+  const speed = Number(document.getElementById('show-speed').value) || 4000;
+  clearInterval(show.timer);
+  show.timer = setInterval(() => {
+    const items = showList();
+    if (show.index >= items.length - 1) {
+      showStop();
+      return;
+    }
+    showStep(1);
+  }, speed);
+}
+
+function showStop() {
+  show.playing = false;
+  clearInterval(show.timer);
+  show.timer = null;
+  document.getElementById('show-toggle').textContent = 'Смотреть';
+}
+
+function initSlideshow() {
+  const list = showList();
+  const empty = document.getElementById('show-empty');
+  const toggle = document.getElementById('show-toggle');
+  const progress = document.getElementById('show-progress');
+  const speed = document.getElementById('show-speed');
+
+  if (!list.length) {
+    empty.hidden = false;
+    toggle.disabled = true;
+    return;
+  }
+
+  empty.hidden = true;
+  paintSlide();
+
+  toggle.addEventListener('click', () => {
+    if (show.playing) showStop();
+    else showStart();
+  });
+
+  progress.addEventListener('input', () => {
+    showStop();
+    show.index = Number(progress.value);
+    paintSlide();
+  });
+
+  document.getElementById('show-prev').addEventListener('click', () => {
+    showStop();
+    showStep(-1);
+  });
+
+  document.getElementById('show-next').addEventListener('click', () => {
+    showStop();
+    showStep(1);
+  });
+
+  speed.addEventListener('change', () => {
+    if (show.playing) showStart();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowRight') showStep(1);
+    if (event.key === 'ArrowLeft') showStep(-1);
+    if (event.key === ' ') {
+      const active = document.activeElement;
+      if (active && ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(active.tagName)) return;
+      event.preventDefault();
+      if (show.playing) showStop();
+      else showStart();
+    }
   });
 }
 
@@ -175,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderPeople();
   renderTimeline();
   renderArchive();
-  nextQuestion();
+  initSlideshow();
 
   document.getElementById('modal-close').addEventListener('click', closeModal);
   document.getElementById('modal').addEventListener('click', (event) => {
@@ -184,5 +252,4 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeModal();
   });
-  document.getElementById('quiz-next').addEventListener('click', nextQuestion);
 });

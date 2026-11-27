@@ -88,17 +88,4 @@ window.FAMILY = {
     // { src: 'photos/2005-dacha.jpg', year: 2005, caption: 'Дача, первое лето' },
   ],
 
-  // Цитаты для игры «Кто это сказал». personId — id из people.
-  // Ниже — заготовки вместо настоящих. Замени тексты на реальные семейные фразы,
-  // а если какая-то не подходит — просто удали строку.
-  quotes: [
-    { text: 'Не бери кредит.', personId: 'akop' },
-    { text: 'Я быстро, только посмотрю.', personId: 'marina' },
-    { text: 'Всё нормально, я уже починил.', personId: 'vova' },
-    { text: 'А где мой телефон?', personId: 'kristina' },
-    { text: 'А вот в наше время...', personId: 'akop' },
-    { text: 'Давайте все вместе соберёмся.', personId: 'sveta' },
-    { text: 'Налейте ещё чаю, разговор не закончен.', personId: 'misha' },
-    { text: 'Это не я!', personId: 'kids-vova' },
-  ],
 };

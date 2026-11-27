@@ -5,18 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Наша семья</title>
 <meta name="description" content="Семейный архив: люди, фото, истории.">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="hero">
   <div class="hero__inner">
     <p class="hero__kicker">Семейный архив</p>
     <h1 class="hero__title">Наша семья</h1>
-    <p class="hero__lead">Восемь человек, тридцать пять лет фотографий и ни одного спокойного застолья. Листай.</p>
     <nav class="hero__nav">
       <a href="#people">Люди</a>
       <a href="#timeline">Хронология</a>
-      <a href="#quotes">Кто это сказал</a>
+      <a href="#slideshow">Смотреть все</a>
       <a href="#archive">Все фото</a>
     </nav>
   </div>
@@ -45,14 +44,30 @@
     </div>
   </section>
 
-  <section id="quotes" class="section">
-    <h2 class="section__title">Кто это сказал</h2>
-    <p class="section__lead">Угадай, кому принадлежит фраза.</p>
-    <div class="quiz" id="quiz">
-      <p class="quiz__quote" id="quiz-quote">Вопрос загружается…</p>
-      <div class="quiz__options" id="quiz-options"></div>
-      <p class="quiz__result" id="quiz-result" aria-live="polite"></p>
-      <button type="button" class="quiz__next" id="quiz-next" hidden>Дальше</button>
+  <section id="slideshow" class="section">
+    <h2 class="section__title">Смотреть все подряд</h2>
+    <p class="section__lead">Запусти и смотри как кино — фото листаются сами, в порядке годов.</p>
+    <div class="show">
+      <div class="show__stage" id="show-stage">
+        <img class="show__img" id="show-img" alt="">
+        <div class="show__empty" id="show-empty">Фотографии появятся здесь, как только ты добавишь их в data.js</div>
+        <div class="show__caption" id="show-caption"></div>
+      </div>
+      <div class="show__bar">
+        <button type="button" class="show__btn show__btn--nav" id="show-prev" aria-label="Предыдущее фото">←</button>
+        <button type="button" class="show__btn show__btn--primary" id="show-toggle">Смотреть</button>
+        <button type="button" class="show__btn show__btn--nav" id="show-next" aria-label="Следующее фото">→</button>
+        <input type="range" class="show__progress" id="show-progress" min="0" max="0" value="0" step="1" aria-label="Номер фотографии">
+        <span class="show__counter" id="show-counter">0 / 0</span>
+        <label class="show__speed">
+          Скорость
+          <select id="show-speed">
+            <option value="2000">Быстро</option>
+            <option value="4000" selected>Обычно</option>
+            <option value="7000">Медленно</option>
+          </select>
+        </label>
+      </div>
     </div>
   </section>
 
@@ -65,7 +80,6 @@
 
 <footer class="footer">
   <p>Собрано руками. Все фотографии остаются в семье.</p>
-  <p>Если кто-то на фото выглядит недовольным — значит, его снимали до того, как он поел.</p>
 </footer>
 
 <div class="modal" id="modal" hidden>
@@ -76,7 +90,7 @@
   </figure>
 </div>
 
-<script src="data.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="data.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
