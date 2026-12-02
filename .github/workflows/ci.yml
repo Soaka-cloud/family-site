@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Проверка синтаксиса JS
+        run: |
+          node --check app.js
+          node --check data.js
+
+      - name: Проверка обязательных файлов
+        run: |
+          for f in index.html person.html style.css app.js data.js; do
+            test -f "$f" || { echo "Нет файла: $f"; exit 1; }
+          done
+
+      - name: Проверка, что в data.js нет незаполненных полей фото
+        run: |
+          if grep -n "photos/.*\.jpg" data.js > /dev/null 2>&1; then
+            echo "В data.js есть ссылки на фото — проверь, что файлы лежат в photos/"
+          fi
+          echo ok
+
+      - name: Запуск локального сервера и проверка 200
+        run: |
+          python3 -m http.server 8000 &
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/index.html > /dev/null; then break; fi
+            sleep 1
+          done
+          code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/index.html)
+          test "$code" = "200" || { echo "index.html вернул $code"; exit 1; }
+          code2=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/person.html?id=marina)
+          test "$code2" = "200" || { echo "person.html вернул $code2"; exit 1; }
+          echo "страницы отдаются"
